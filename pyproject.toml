@@ -18,6 +18,9 @@ dependencies = [
   "redisvl==0.8.2",
   "agent-framework",
   "ics>=0.7.2",
+  "openai-whisper>=20231117",
+  "pyttsx3>=2.90",
+  "soundfile>=0.12.1",
 ]
 
 [tool.setuptools]

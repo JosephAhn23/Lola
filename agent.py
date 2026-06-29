@@ -78,6 +78,7 @@ from mem0.configs.base import MemoryConfig
 
 from config import AppConfig
 from utils.ui_events import emit_ui_event
+from mcp_integration import get_mcp_integration
 
 
 
@@ -524,6 +525,30 @@ class TravelAgent:
                 ),
             )
         )
+        tools.append(
+            ai_function(
+                self.search_hotels,
+                name="search_hotels",
+                description=(
+                    "🏨 Real-time hotel search with prices, ratings, and amenities via Gondola MCP. "
+                    "Arguments: location (required, e.g., 'New York, NY'), check_in (YYYY-MM-DD), "
+                    "check_out (YYYY-MM-DD), guests (optional, default 1). "
+                    "Returns curated hotels with detailed information for booking."
+                ),
+            )
+        )
+        tools.append(
+            ai_function(
+                self.search_flights,
+                name="search_flights",
+                description=(
+                    "✈️ Real-time flight search across 200+ airlines via letsfg-mcp. "
+                    "Arguments: origin (airport code, e.g., 'JFK'), destination (airport code, e.g., 'LHR'), "
+                    "departure_date (YYYY-MM-DD), return_date (optional), passengers (optional, default 1). "
+                    "Returns flights sorted by price with times, airlines, and availability."
+                ),
+            )
+        )
         print(f"🏁 Tool creation complete. {len(tools)} tools ready.", flush=True)
         return tools
     
@@ -539,11 +564,13 @@ class TravelAgent:
             "- Produce clear, actionable itineraries and booking guidance.\n"
             "- Regardless of your prior knowledge, always use search tools for current or future-state information.\n\n"
             "TOOL USAGE: You have access to the following helpful tools.\n"
-            "- Use search_logistics ONLY for flights, hotels, or transport. Include start_date/end_date (YYYY-MM-DD) when known.\n"
-            "- Use search_general for activities, attractions, neighborhoods, dining, events, or local tips. Include dates when relevant.\n"
+            "- Use search_flights for real-time flight searches across 200+ airlines. Include origin, destination, dates, and passenger count.\n"
+            "- Use search_hotels for real-time hotel availability. Include location, check-in/check-out dates, and guest count.\n"
+            "- Use search_logistics ONLY for general travel logistics info when flight/hotel tools don't apply.\n"
+            "- Use search_general for activities, attractions, neighborhoods, dining, events, or local tips.\n"
             "- Use generate_calendar_ics when you have a finalized itinerary. Pass simple events array with title, date, optional times/location/notes.\n"
-            "- Use testing_tool_call when the user asks you to verify tool calling capability or to run a diagnostic test.\n"
-            "- Prefer recent sources (past 12–24 months) and pass explicit dates to tools whenever the user provides a time window.\n"
+            "- Prefer real-time searches (flights/hotels) over web search for current pricing and availability.\n"
+            "- Always use search_flights and search_hotels when the user asks about trips, as they provide live data.\n"
             "DISCOVERY:\n"
             "- Lead with leading questions to discover user's likes, dislikes, travel-related preferences, and more.\n"
             "- These can be related to flights, hotels, locations, dates, seasons, types of activities, etc...\n"
@@ -770,6 +797,84 @@ class TravelAgent:
             None,
             None,
         )
+
+    async def search_hotels(
+        self,
+        location: str,
+        check_in: str,
+        check_out: str,
+        guests: int = 1,
+    ) -> Dict[str, Any]:
+        """🏨 Hotel search: Find and compare hotels using Gondola MCP.
+
+        What it is for
+        - Real-time hotel availability, pricing, amenities, and ratings.
+
+        How to use
+        - Provide location (city), check-in date (YYYY-MM-DD), check-out date (YYYY-MM-DD), and guest count.
+        - Example: location='New York, NY', check_in='2026-12-15', check_out='2026-12-20', guests=2
+
+        Behavior
+        - Returns curated hotel results with prices, ratings, and amenities.
+        - Agent can then book selected hotel or provide more details.
+        """
+        try:
+            mcp = get_mcp_integration()
+            emit_ui_event("tool_log", "🏨", "hotel_search", f"Searching hotels in {location}")
+            result = await mcp.search_hotels(
+                location=location,
+                check_in=check_in,
+                check_out=check_out,
+                guests=guests
+            )
+            emit_ui_event("tool_result", "✅", "hotel_search finished", f"Found {len(result.get('results', []))} hotels")
+            return result
+        except Exception as e:
+            error_msg = f"❌ Hotel search error: {str(e)}"
+            print(error_msg, flush=True)
+            emit_ui_event("tool_log", "❌", "hotel_search error", str(e))
+            return {"error": error_msg, "results": []}
+
+    async def search_flights(
+        self,
+        origin: str,
+        destination: str,
+        departure_date: str,
+        return_date: Optional[str] = None,
+        passengers: int = 1,
+    ) -> Dict[str, Any]:
+        """✈️ Flight search: Find and compare flights using letsfg-mcp.
+
+        What it is for
+        - Real-time flight availability, pricing, and schedules across major airlines.
+
+        How to use
+        - Provide origin airport code (JFK), destination code (LHR), departure date (YYYY-MM-DD).
+        - Optional: return_date for round-trip, passengers count.
+        - Example: origin='JFK', destination='LHR', departure_date='2026-12-15', passengers=1
+
+        Behavior
+        - Returns flight options sorted by price with airline, times, and seat availability.
+        - Agent can book selected flight or request more details.
+        """
+        try:
+            mcp = get_mcp_integration()
+            trip_type = "round-trip" if return_date else "one-way"
+            emit_ui_event("tool_log", "✈️", "flight_search", f"Searching {trip_type} flights {origin}→{destination}")
+            result = await mcp.search_flights(
+                origin=origin,
+                destination=destination,
+                departure_date=departure_date,
+                return_date=return_date,
+                passengers=passengers
+            )
+            emit_ui_event("tool_result", "✅", "flight_search finished", f"Found {len(result.get('results', []))} flights")
+            return result
+        except Exception as e:
+            error_msg = f"❌ Flight search error: {str(e)}"
+            print(error_msg, flush=True)
+            emit_ui_event("tool_log", "❌", "flight_search error", str(e))
+            return {"error": error_msg, "results": []}
 
     async def generate_calendar_ics(
         self,

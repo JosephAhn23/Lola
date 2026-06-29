@@ -1,0 +1,66 @@
+================================================================================
+                    COPY & PASTE - EXACT COMMANDS TO START
+================================================================================
+
+💾 COPY & PASTE THESE COMMANDS EXACTLY (In separate terminals)
+
+================================================================================
+TERMINAL 1: Start Ollama (LLM)
+================================================================================
+
+ollama
+
+(Wait 10-30 seconds for: "LLaMA is running on 0.0.0.0:11434")
+
+================================================================================
+TERMINAL 2: Start Backend
+================================================================================
+
+cd /Users/josephahn/Downloads/lola && export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 && uvicorn backend_api:app --reload --port 8000
+
+(Wait for: "INFO:     Application startup complete")
+
+================================================================================
+TERMINAL 3: Start Frontend
+================================================================================
+
+cd "/Users/josephahn/Downloads/lola/Transform to Travel App" && npm run dev
+
+(Wait for: "➜  local:   http://localhost:5173/")
+
+================================================================================
+TERMINAL 4 (or Browser): Open App
+================================================================================
+
+Then open browser to:
+
+http://localhost:5173
+
+================================================================================
+TEST IT WORKS
+================================================================================
+
+In the app:
+1. Type: "Plan a trip to Paris"
+2. Hit Enter
+3. Wait 3-5 seconds for response
+4. See logs appear in right sidebar
+
+If you see a response = SUCCESS! ✅
+
+================================================================================
+IF SOMETHING GOES WRONG
+================================================================================
+
+1. Make sure ALL 3 terminals still show output (didn't auto-exit)
+2. Check for error messages in the terminal
+3. Try restarting that service (Ctrl+C, then re-run command)
+4. Most common: Forgot to start one of the 3 terminals
+
+Restart all 3 in this order:
+   1. Ollama (Ctrl+C)
+   2. Backend (Ctrl+C)
+   3. Frontend (Ctrl+C)
+   Then start all 3 again
+
+================================================================================

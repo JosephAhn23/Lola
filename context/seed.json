@@ -1,5 +1,45 @@
 {
   "user_memories": {
+    "Alex_Budget_Backpacker": [
+      {
+        "insight": "Alex is a 25-year-old budget backpacker who loves discovering off-the-beaten-path destinations and local cultures."
+      },
+      {
+        "insight": "Alex prioritizes cost-efficiency above all else: cheap hostels, street food, and free activities like hiking and museums."
+      },
+      {
+        "insight": "Alex lives in Austin, Texas and works remotely as a software engineer."
+      },
+      {
+        "insight": "Alex has flexible travel dates and prefers shoulder seasons to avoid peak tourist crowds."
+      },
+      {
+        "insight": "Alex is interested in tech conferences, open-source communities, and maker culture in different cities."
+      },
+      {
+        "insight": "Alex uses low-cost airlines (Southwest, Spirit) and relies on travel hacking through rewards programs."
+      }
+    ],
+    "Samantha_Luxury_Traveler": [
+      {
+        "insight": "Samantha is a 45-year-old C-suite executive who travels frequently for business and leisure."
+      },
+      {
+        "insight": "Samantha values luxury accommodations, fine dining, spa experiences, and personalized concierge services."
+      },
+      {
+        "insight": "Samantha is based in New York City and frequently travels to London, Tokyo, and Paris for business."
+      },
+      {
+        "insight": "Samantha has premium status with Marriott (Platinum Elite), United Airlines (1K), and Amex Centurion Card holder."
+      },
+      {
+        "insight": "Samantha prefers business-class flights, 5-star hotels, and exclusive experiences (private tours, Michelin-starred dining)."
+      },
+      {
+        "insight": "Samantha wants itineraries that maximize productivity and relaxation with minimal logistical friction."
+      }
+    ],
     "Mark": [],
     "Shreya": [
       {
